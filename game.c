@@ -532,13 +532,11 @@ void game_handle_event(GameContext *ctx, const SDL_Event *e)
         int idx = ctx->dragging;
         ctx->dragging = -1;
 
-        /* Check overlap with target zone.
-           Use the TARGET area as denominator so the player must cover
-           at least 70% of the hole – not just overlap 70% of the piece. */
+      
         int pct = rect_overlap_pct(&ctx->target_rect, &ctx->pieces[idx].drag_rect);
 
         if (pct >= 70) {
-            /* Snap: centre the piece exactly over the hole */
+          
             ctx->pieces[idx].drag_rect.x = ctx->target_rect.x
                 + (ctx->target_rect.w - ctx->pieces[idx].drag_rect.w) / 2;
             ctx->pieces[idx].drag_rect.y = ctx->target_rect.y
@@ -565,9 +563,7 @@ void game_handle_event(GameContext *ctx, const SDL_Event *e)
     }
 }
 
-/* ------------------------------------------------------------------ */
-/*  game_update                                                         */
-/* ------------------------------------------------------------------ */
+
 void game_update(GameContext *ctx)
 {
     if (ctx->state != STATE_PLAYING) return;
@@ -582,7 +578,6 @@ void game_update(GameContext *ctx)
         set_feedback(ctx, "TIME OUT — PRESS R", 255, 200, 0);
     }
 
-    /* Slowly drift stars downward for parallax feel */
     for (int i = 0; i < 200; i++) {
         ctx->stars[i].y += (int)(ctx->star_speeds[i] * 0.5f + 0.1f);
         if (ctx->stars[i].y > TRAY_Y - 20)
@@ -597,11 +592,11 @@ void game_render(GameContext *ctx)
     SDL_SetRenderDrawColor(r, 4, 6, 18, 255);
     SDL_RenderClear(r);
 
-                */
+            
     SDL_Rect puzzle_dst = {0, 0, WINDOW_W, WINDOW_H};
     SDL_RenderCopy(r, ctx->tex_puzzle, NULL, &puzzle_dst);
 
-    /* ---- Stars (bright dots, parallax) ---- */
+   
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
     for (int i = 0; i < 200; i++) {
         float b = 0.4f + ctx->star_speeds[i] * 2.0f;
@@ -611,17 +606,15 @@ void game_render(GameContext *ctx)
     }
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
 
-    /* ---- Tray background ---- */
     SDL_Rect tray_bg = {0, TRAY_Y - 16, WINDOW_W, WINDOW_H - TRAY_Y + 16};
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(r, 10, 14, 35, 230);
     SDL_RenderFillRect(r, &tray_bg);
-    /* Tray top border */
+    
     SDL_SetRenderDrawColor(r, 0, 180, 255, 200);
     SDL_RenderDrawLine(r, 0, TRAY_Y - 16, WINDOW_W, TRAY_Y - 16);
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
 
-    /* ---- Label "SELECT PIECE" ---- */
     if (ctx->font_small && ctx->state == STATE_PLAYING) {
         SDL_Color col = {0, 180, 255, 255};
         SDL_Surface *s = TTF_RenderText_Blended(ctx->font_small, "SELECT & DRAG THE MISSING PIECE", col);
@@ -634,14 +627,12 @@ void game_render(GameContext *ctx)
         }
     }
 
-    /* ---- Pieces (non-dragged first, then dragged on top) ---- */
     for (int pass = 0; pass < 2; pass++) {
         for (int i = 0; i < 3; i++) {
             if (ctx->pieces[i].placed) continue;
             int is_dragged = (ctx->dragging == i);
             if ((pass == 0 && is_dragged) || (pass == 1 && !is_dragged)) continue;
 
-            /* Shadow when dragging */
             if (is_dragged) {
                 SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
                 SDL_SetRenderDrawColor(r, 0, 0, 0, 100);
@@ -652,9 +643,7 @@ void game_render(GameContext *ctx)
             }
 
             SDL_RenderCopy(r, ctx->pieces[i].texture, NULL, &ctx->pieces[i].drag_rect);
-
-            /* Glow border when hovering over target — use target as denominator
-               to match the snap threshold logic exactly                       */
+            
             if (is_dragged) {
                 int pct = rect_overlap_pct(&ctx->target_rect, &ctx->pieces[i].drag_rect);
                 if (pct > 30) {
